@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SERIES WORLD | Discover TV Series</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0b1a;--panel:#19162b;--text:#f8f7ff;--muted:#b4afc9;--purple:#a78bfa;--pink:#f472b6;--gold:#ffd166;
+--line:rgba(255,255,255,.12);--grad:linear-gradient(135deg,#a78bfa,#f472b6)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',Arial,sans-serif;min-height:100vh}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+h1,h2,.logo{font-family:'Bebas Neue',Arial,sans-serif;letter-spacing:2px;font-weight:400}
+:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+
+/* Header */
+.site-header{position:sticky;top:0;z-index:50;height:68px;padding:0 5%;display:flex;align-items:center;
+justify-content:space-between;gap:16px;background:rgba(13,11,26,.9);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06)}
+.logo{font-size:28px;white-space:nowrap;display:flex;align-items:center;gap:12px}
+.logo b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:400}
+.tv-icon{position:relative;width:48px;height:42px;display:inline-block;flex:none;animation:tvFloat 5s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(167,139,250,.3))}
+.tv-icon::before,.tv-icon::after{content:"";position:absolute;top:-2px;width:3px;height:16px;border-radius:2px;background:var(--purple)}
+.tv-icon::before{left:14px;transform:rotate(-28deg)}
+.tv-icon::after{left:31px;transform:rotate(28deg)}
+.tv-body{position:absolute;inset:8px 0 0 0;z-index:1;display:grid;place-items:center;border:3px solid var(--purple);
+border-radius:10px;background:linear-gradient(135deg,#3b2a6e 0%,#7c5cd6 50%,#a78bfa 100%);
+box-shadow:0 8px 16px rgba(0,0,0,.6),inset 0 2px 4px rgba(255,255,255,.4),inset 0 -3px 6px rgba(0,0,0,.5)}
+.tv-screen{width:28px;height:18px;display:grid;place-items:center;border-radius:5px;background:radial-gradient(circle at 35% 35%,#1a2230,#0d0b1a);
+border:2px solid rgba(167,139,250,.6);color:var(--purple);font-size:8px;box-shadow:inset 0 2px 4px rgba(0,0,0,.9),0 0 8px rgba(167,139,250,.5)}
+@keyframes tvFloat{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+@media(max-width:340px){.tv-icon{display:none}}
+.nav{display:flex;gap:24px;font-size:13px;color:#d7d9df}
+.nav a:hover{color:var(--purple)}
+.header-right{display:flex;align-items:center;gap:14px}
+.search{display:flex;align-items:center;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:30px;padding:4px 4px 4px 14px;width:230px}
+.search:focus-within{border-color:var(--purple)}
+.search input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font-size:13px}
+.search input::placeholder{color:var(--muted)}
+.search button{width:30px;height:30px;border:0;border-radius:50%;background:var(--grad);color:#160b24;font-weight:700}
+
+/* Creative account button */
+.account{position:relative}
+.account-btn{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:#fff;border-radius:40px;padding:4px 16px 4px 4px;font-size:13px;font-weight:600;transition:.25s}
+.account-btn:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
+.avatar-wrap{position:relative;width:38px;height:38px;flex:none}
+.avatar-wrap::before{content:"";position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(#a78bfa,#f472b6,#ffd166,#a78bfa);animation:spin 4s linear infinite}
+.avatar{position:absolute;inset:0;border-radius:50%;background:#1d1838;display:grid;place-items:center;font-weight:700;color:#fff;font-size:15px;border:2px solid var(--bg)}
+.avatar svg{width:20px;height:20px;fill:none;stroke:var(--purple);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:.3s}
+.account-btn:hover .avatar svg{stroke:var(--pink);transform:scale(1.15) rotate(-6deg)}
+.avatar.in{background:var(--grad);color:#160b24}
+.account-label small{display:block;font-size:10px;color:var(--muted);font-weight:500;line-height:1.1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.menu{display:none;position:absolute;right:0;top:calc(100% + 10px);min-width:210px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 12px 30px #000a}
+.menu.open{display:block}
+.menu strong{display:block;font-size:14px}
+.menu span{display:block;font-size:12px;color:var(--muted);margin:2px 0 12px;word-break:break-all}
+.menu button{width:100%}
+
+/* Buttons */
+.btn{border:1px solid transparent;border-radius:28px;padding:11px 22px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.2s;background:none;color:#fff}
+.btn-primary{background:var(--grad);color:#160b24}
+.btn-primary:hover{filter:brightness(1.12)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-outline{border-color:#d5dbe4}
+.btn-outline:hover{border-color:var(--purple);color:var(--purple)}
+
+/* Hero */
+.hero{position:relative;min-height:480px;display:flex;align-items:center;padding:60px 6%;overflow:hidden;background:radial-gradient(circle at 75% 30%,#3a2260 0%,#141029 55%,#0d0b1a 100%)}
+.hero-bg{position:absolute;inset:0;background:center/cover no-repeat}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,11,26,.96) 0%,rgba(13,11,26,.7) 45%,rgba(13,11,26,.3) 100%),linear-gradient(0deg,#0d0b1a 0%,transparent 35%)}
+.hero-content{position:relative;z-index:2;max-width:560px}
+.eyebrow{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--purple);font-weight:700;margin-bottom:14px}
+.hero h1{font-size:clamp(40px,6vw,66px);line-height:1;text-transform:uppercase;margin-bottom:12px}
+.hero-sub{font-size:14px;color:var(--pink);margin-bottom:12px}
+.hero p.desc{font-size:14px;line-height:1.7;color:#d1d5de}
+.hero-actions{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+.hero-poster{position:absolute;z-index:2;right:9%;top:50%;transform:translateY(-50%);width:220px;border-radius:14px;box-shadow:0 20px 50px #000b;cursor:pointer}
+.hero-poster[hidden]{display:none}
+
+/* Sections */
+.section{padding:30px 5% 10px}
+.section h2{font-size:26px;margin-bottom:6px}
+.section .sub{font-size:12px;color:var(--muted);margin-bottom:18px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:1px solid #292d35;background:#17191f;color:#d9dce3;border-radius:22px;padding:8px 18px;font-size:12px;transition:.2s}
+.tab.active,.tab:hover{background:var(--grad);border-color:transparent;color:#160b24;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 15px}
+.card{cursor:pointer;min-width:0}
+.poster{position:relative;overflow:hidden;border-radius:10px;background:#17191f;aspect-ratio:2/3}
+.poster img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+.card:hover .poster img{transform:scale(1.06)}
+.card h3{font-size:12px;margin-top:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:5px}
+.meta .r{color:var(--gold)}
+.msg{grid-column:1/-1;padding:22px;color:var(--muted);font-size:13px;background:#111319;border-radius:10px}
+.more{display:flex;justify-content:center;padding:25px 0 3px}
+.more[hidden]{display:none}
+#searchSection{display:none}
+.link{background:none;border:0;color:var(--purple);font-size:12px}
+
+/* Details */
+.details{display:none;margin:25px 5%;padding:25px;background:#12151b;border:1px solid var(--line);border-radius:16px}
+.details-top{display:flex;gap:25px}
+.details-top img{width:200px;max-width:38%;border-radius:10px;align-self:flex-start}
+.details h2{font-size:34px;margin:6px 0 12px}
+.details p{color:#c5cad4;font-size:13px;line-height:1.7;margin:7px 0}
+.details .lbl{color:var(--purple);font-weight:700}
+.details-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.back{background:none;border:1px solid #555;color:#fff;border-radius:20px;padding:8px 14px;margin-bottom:15px}
+
+footer{margin-top:50px;padding:30px 5%;text-align:center;background:#111317;border-top:1px solid var(--line);font-size:12px;color:#aab0bd;line-height:1.8}
+footer a{color:var(--purple)}
+.footer-logo{font-family:'Bebas Neue',Arial,sans-serif;letter-spacing:2px;font-size:28px;margin-bottom:14px;color:#fff}
+.footer-logo span{color:var(--pink)}
+.footer-links{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin-bottom:14px;color:#c5cad4}
+.footer-links a{color:#c5cad4}
+.footer-links a:hover{color:var(--purple)}
+.info-content p{margin-bottom:12px;color:#d7d9df;font-size:14px;line-height:1.7}
+.info-content a{color:var(--purple)}
+
+/* Auth modal */
+.modal{display:none;position:fixed;inset:0;z-index:200;padding:20px;background:rgba(0,0,0,.8);align-items:center;justify-content:center}
+.modal.show{display:flex}
+.modal-box{position:relative;width:min(400px,100%);padding:30px 28px;border-radius:18px;background:var(--panel);border:1px solid rgba(167,139,250,.4);box-shadow:0 0 40px rgba(167,139,250,.2)}
+.modal-close{position:absolute;top:8px;right:14px;border:0;background:none;color:#fff;font-size:30px}
+.auth-head{text-align:center;margin-bottom:18px}
+.auth-head .big{width:64px;height:64px;margin:0 auto 10px;position:relative}
+.auth-head .big::before{content:"";position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(#a78bfa,#f472b6,#ffd166,#a78bfa);animation:spin 4s linear infinite}
+.auth-head .big span{position:absolute;inset:0;border-radius:50%;background:#1d1838;border:3px solid var(--panel);display:grid;place-items:center;font-size:28px}
+.auth-head h2{font-size:28px}
+.auth-head p{font-size:12px;color:var(--muted)}
+.switch{display:flex;background:#12101f;border-radius:30px;padding:4px;margin-bottom:16px}
+.switch button{flex:1;border:0;background:none;color:var(--muted);padding:9px;border-radius:26px;font-size:13px;font-weight:600}
+.switch button.active{background:var(--grad);color:#160b24}
+form{display:flex;flex-direction:column;gap:12px}
+.field{padding:12px 14px;border-radius:10px;border:1px solid #343944;background:#17191f;color:#fff;font-size:13px;width:100%}
+.field:focus{border-color:var(--purple);outline:none}
+.alert{display:none;padding:10px 12px;border-radius:8px;font-size:12px;background:rgba(229,9,20,.15);border:1px solid rgba(229,9,20,.5);color:#ff8a90;margin-bottom:12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#202630;color:#fff;padding:12px 18px;border-radius:9px;font-size:12px;z-index:250;display:none;border:1px solid rgba(167,139,250,.4)}
+
+@media(max-width:1000px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.hero-poster{display:none}}
+@media(max-width:760px){.nav{display:none}.search{width:150px}.account-label{display:none}.account-btn{padding:4px}}
+@media(max-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}.site-header{padding:0 4%}.search{display:none}.details-top{flex-direction:column}.details-top img{width:140px;max-width:100%}}
+@media(max-width:380px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="logo" href="#home" aria-label="SERIES WORLD home">
+    <span class="tv-icon" aria-hidden="true"><span class="tv-body"><span class="tv-screen">&#9654;</span></span></span>
+    <span>SERIES <b>WORLD</b></span>
+  </a>
+  <nav class="nav"><a href="#home">Home</a><a href="#series">TV Series</a></nav>
+  <div class="header-right">
+    <div class="search" role="search">
+      <input id="searchInput" type="search" placeholder="Search shows..." aria-label="Search TV series">
+      <button id="searchBtn" type="button" aria-label="Search">→</button>
+    </div>
+
+    <div class="account">
+      <button class="account-btn" id="accountBtn" type="button" aria-haspopup="true">
+        <span class="avatar-wrap"><span class="avatar" id="avatar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+        </span></span>
+        <span class="account-label"><small id="accountHello">Welcome</small><span id="accountText">Sign in</span></span>
+      </button>
+      <div class="menu" id="menu">
+        <strong id="menuName"></strong><span id="menuEmail"></span>
+        <button class="btn btn-outline" id="logoutBtn" type="button">Logout</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Login / Register -->
+<div class="modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="modal-box">
+    <button class="modal-close" id="authClose" type="button" aria-label="Close">&times;</button>
+    <div class="auth-head">
+      <div class="big"><span>🎬</span></div>
+      <h2 id="authTitle">Welcome Back</h2>
+      <p id="authSub">Login to continue your watch journey</p>
+    </div>
+    <div class="switch">
+      <button type="button" class="active" data-mode="login">Login</button>
+      <button type="button" data-mode="register">Register</button>
+    </div>
+    <div class="alert" id="authAlert" role="alert"></div>
+
+    <form id="loginForm">
+      <input class="field" type="email" id="loginEmail" placeholder="Email" required autocomplete="email">
+      <input class="field" type="password" id="loginPass" placeholder="Password" required autocomplete="current-password">
+      <button class="btn btn-primary" type="submit">Login</button>
+    </form>
+
+    <form id="registerForm" style="display:none">
+      <input class="field" type="text" id="regName" placeholder="Your name" minlength="2" maxlength="40" required>
+      <input class="field" type="email" id="regEmail" placeholder="Email" required autocomplete="email">
+      <input class="field" type="password" id="regPass" placeholder="Password (min 6 characters)" minlength="6" required autocomplete="new-password">
+      <button class="btn btn-primary" type="submit">Create Account</button>
+    </form>
+  </div>
+</div>
+
+<main>
+<section class="hero" id="home">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="hero-content">
+    <div class="eyebrow">Welcome to your TV universe</div>
+    <h1 id="heroTitle">SERIES<br>WORLD</h1>
+    <div class="hero-sub" id="heroSub">Discover your next favourite series</div>
+    <p class="desc" id="heroDesc">Explore popular TV series and find your next show to binge.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" id="heroExplore" type="button">▶ Explore Series</button>
+      <button class="btn btn-outline" id="heroDetails" type="button" disabled>ℹ View Details</button>
+    </div>
+  </div>
+  <img class="hero-poster" id="heroPoster" alt="" hidden>
+</section>
+
+<section class="section" id="series">
+  <h2>Discover TV Series</h2>
+  <p class="sub">Powered by TVMaze</p>
+  <div class="bar">
+    <div class="tabs" id="genreTabs">
+      <button class="tab active" data-genre="all" type="button">All</button>
+      <button class="tab" data-genre="Action" type="button">Action</button>
+      <button class="tab" data-genre="Drama" type="button">Drama</button>
+      <button class="tab" data-genre="Comedy" type="button">Comedy</button>
+      <button class="tab" data-genre="Science-Fiction" type="button">Sci-Fi</button>
+      <button class="tab" data-genre="Crime" type="button">Crime</button>
+      <button class="tab" data-genre="Horror" type="button">Horror</button>
+    </div>
+    <div class="tabs" id="sortTabs">
+      <button class="tab active" data-sort="onair" type="button">On Air Today</button>
+      <button class="tab" data-sort="popular" type="button">Popular</button>
+      <button class="tab" data-sort="top" type="button">Top Rated</button>
+    </div>
+  </div>
+  <div class="grid" id="grid"><p class="msg">Loading series...</p></div>
+  <div class="more"><button class="btn btn-outline" id="loadMore" type="button" hidden>Load More</button></div>
+</section>
+
+<section class="section" id="searchSection">
+  <div class="bar"><div><h2 id="searchHeading" tabindex="-1">Search Results</h2><p class="sub" id="searchLabel"></p></div><button class="link" id="clearSearch" type="button">Clear results</button></div>
+  <div class="grid" id="searchGrid"></div>
+</section>
+
+<section class="details" id="details">
+  <button class="back" id="closeDetails" type="button">← Back</button>
+  <div class="details-top">
+    <img id="dPoster" src="" alt="">
+    <div>
+      <div class="eyebrow">SERIES DETAILS</div>
+      <h2 id="dTitle" tabindex="-1"></h2>
+      <div id="dBody"></div>
+      <div class="details-links" id="dLinks"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="footer-logo">SERIES<span>WORLD</span></div>
+  <div class="footer-links">
+    <a href="#home">Home</a><a href="#series">TV Series</a>
+    <a href="#" data-info="about">About Us</a>
+    <a href="#" data-info="contact">Contact</a>
+    <a href="#" data-info="disclaimer">Disclaimer</a>
+  </div>
+  <div>© 2026 SERIES WORLD. All Rights Reserved.</div>
+  <div>TV data provided by <a href="https://www.tvmaze.com" target="_blank" rel="noopener noreferrer">TVMaze.com</a> (CC BY-SA 4.0)</div>
+  <div><small>Designed by Hasiru Hirushan &amp; Dulneth Renuja</small></div>
+</footer>
+
+<!-- Info modal -->
+<div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+  <div class="modal-box" style="width:min(560px,100%)">
+    <button class="modal-close" id="infoClose" type="button" aria-label="Close">&times;</button>
+    <h2 id="infoTitle" style="font-size:30px;margin-bottom:14px;color:var(--purple)"></h2>
+    <div id="infoContent" class="info-content"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[c]));
+const https = (u) => (u ? String(u).replace(/^http:\/\//i, "https://") : "");
+const safeUrl = (u) => (/^https?:\/\//i.test(u || "") ? u : "");
+const stripHTML = (h) => (h ? (new DOMParser().parseFromString(String(h), "text/html").body.textContent || "").trim() : "");
+const NO_POSTER = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="500" height="750"><rect width="100%" height="100%" fill="#17191f"/><text x="50%" y="50%" fill="#a9afbd" font-family="Arial" font-size="32" text-anchor="middle">No Poster</text></svg>');
+
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => (t.style.display = "none"), 3000);
+}
+
+/* ================= Account (simple demo auth, stored on this device) ================= */
+const USERS_KEY = "sw_users", SESSION_KEY = "sw_session";
+const read = (k, f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch (e) { return f; } };
+const hex = (b) => Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+async function hash(pass, salt) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + ":" + pass));
+  return hex(new Uint8Array(d));
+}
+const randomSalt = () => hex(crypto.getRandomValues(new Uint8Array(16)));
+const session = () => read(SESSION_KEY, null);
+
+function authAlert(msg) {
+  const a = $("authAlert");
+  a.textContent = msg || "";
+  a.style.display = msg ? "block" : "none";
+}
+function setMode(mode) {
+  const reg = mode === "register";
+  $("loginForm").style.display = reg ? "none" : "flex";
+  $("registerForm").style.display = reg ? "flex" : "none";
+  $("authTitle").textContent = reg ? "Join Series World" : "Welcome Back";
+  $("authSub").textContent = reg ? "Create a free account in seconds" : "Login to continue your watch journey";
+  document.querySelectorAll(".switch button").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
+  authAlert("");
+}
+function openAuth() { setMode("login"); $("authModal").classList.add("show"); $("loginEmail").focus(); }
+function closeAuth() { $("authModal").classList.remove("show"); authAlert(""); }
+
+function renderAccount() {
+  const s = session();
+  const av = $("avatar");
+  if (s) {
+    av.classList.add("in");
+    av.textContent = s.name.charAt(0).toUpperCase();
+    $("accountHello").textContent = "Hello,";
+    $("accountText").textContent = s.name.split(" ")[0];
+    $("menuName").textContent = s.name;
+    $("menuEmail").textContent = s.email;
+  } else {
+    av.classList.remove("in");
+    av.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
+    $("accountHello").textContent = "Welcome";
+    $("accountText").textContent = "Sign in";
+  }
+  $("menu").classList.remove("open");
+}
+
+$("accountBtn").addEventListener("click", () => {
+  if (session()) $("menu").classList.toggle("open");
+  else openAuth();
+});
+$("logoutBtn").addEventListener("click", () => { localStorage.removeItem(SESSION_KEY); renderAccount(); toast("Logged out."); });
+$("authClose").addEventListener("click", closeAuth);
+$("authModal").addEventListener("click", (e) => { if (e.target === $("authModal")) closeAuth(); });
+document.querySelectorAll(".switch button").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeAuth(); $("menu").classList.remove("open"); } });
+document.addEventListener("click", (e) => { if (!e.target.closest(".account")) $("menu").classList.remove("open"); });
+
+$("registerForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const name = $("regName").value.trim().replace(/[<>"'`]/g, "");
+  const email = $("regEmail").value.trim().toLowerCase();
+  const pass = $("regPass").value;
+  if (name.length < 2) return authAlert("Please enter your name.");
+  if (pass.length < 6) return authAlert("Password must be at least 6 characters.");
+  const users = read(USERS_KEY, []);
+  if (users.some((u) => u.email === email)) return authAlert("This email is already registered.");
+  const salt = randomSalt();
+  users.push({ name, email, salt, hash: await hash(pass, salt) });
+  localStorage.setItem(USERS_KEY, JSON.stringify(users));
+  $("registerForm").reset();
+  toast("Account created! Please login.");
+  setMode("login");
+  $("loginEmail").value = email;
+  $("loginPass").focus();
+});
+
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = $("loginEmail").value.trim().toLowerCase();
+  const user = read(USERS_KEY, []).find((u) => u.email === email);
+  if (!user || (await hash($("loginPass").value, user.salt)) !== user.hash) return authAlert("Wrong email or password.");
+  localStorage.setItem(SESSION_KEY, JSON.stringify({ name: user.name, email: user.email }));
+  $("loginForm").reset();
+  closeAuth();
+  renderAccount();
+  toast(`Welcome back, ${user.name}!`);
+});
+
+/* ================= TVMaze ================= */
+const API = "https://api.tvmaze.com";
+const PAGE = 18;
+const state = { genre: "all", sort: "onair", shown: PAGE };
+const catalog = [], seen = new Set();
+let nextPage = 0, done = false, schedule = [], heroId = null, searchToken = 0;
+
+async function api(url, retry = true) {
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), 12000);
+  try {
+    const r = await fetch(url, { signal: c.signal });
+    if (r.status === 429 && retry) { await new Promise((x) => setTimeout(x, 1500)); return api(url, false); }
+    if (!r.ok) { const er = new Error(`Request failed (${r.status}).`); er.status = r.status; throw er; }
+    return await r.json();
+  } catch (er) {
+    if (er.name === "AbortError") throw new Error("The request took too long.");
+    throw er;
+  } finally { clearTimeout(t); }
+}
+
+function norm(s) {
+  const img = s.image || {};
+  return {
+    id: s.id, title: s.name || "Untitled", year: (s.premiered || "").slice(0, 4),
+    rating: s.rating && s.rating.average ? Number(s.rating.average) : 0,
+    poster: https(img.medium || img.original || ""), original: https(img.original || img.medium || ""),
+    genres: Array.isArray(s.genres) ? s.genres : [], weight: Number(s.weight) || 0, summary: stripHTML(s.summary)
+  };
+}
+
+async function loadCatalog(count) {
+  if (done) return;
+  const pages = Array.from({ length: count }, (_, i) => nextPage + i);
+  const res = await Promise.allSettled(pages.map((p) => api(`${API}/shows?page=${p}`)));
+  let ok = 0, err = null;
+  res.forEach((r) => {
+    if (r.status === "fulfilled" && Array.isArray(r.value)) {
+      ok++;
+      if (!r.value.length) done = true;
+      r.value.forEach((s) => { if (s && !seen.has(s.id)) { seen.add(s.id); catalog.push(norm(s)); } });
+    } else if (r.status === "rejected") {
+      if (r.reason && r.reason.status === 404) done = true; else err = err || r.reason;
+    }
+  });
+  nextPage += count;
+  if (!ok && !done) throw err || new Error("Could not load series.");
+}
+
+function today() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+async function loadSchedule() {
+  const date = today();
+  const res = await Promise.allSettled([api(`${API}/schedule/web?date=${date}`), api(`${API}/schedule?country=US&date=${date}`)]);
+  const ids = new Set();
+  res.forEach((r) => {
+    if (r.status !== "fulfilled" || !Array.isArray(r.value)) return;
+    r.value.forEach((ep) => {
+      const s = ep.show || (ep._embedded && ep._embedded.show);
+      if (s && !ids.has(s.id)) { ids.add(s.id); schedule.push(norm(s)); }
+    });
+  });
+}
+
+/* ================= Render ================= */
+function card(show) {
+  const el = document.createElement("article");
+  el.className = "card";
+  el.tabIndex = 0;
+  el.setAttribute("role", "button");
+  el.setAttribute("aria-label", "View details for " + show.title);
+  el.innerHTML = `<div class="poster"><img loading="lazy" src="${esc(show.poster || NO_POSTER)}" alt="${esc(show.title)} poster"></div><h3 title="${esc(show.title)}">${esc(show.title)}</h3><div class="meta"><span>${esc(show.year || "—")}</span><span class="r">★ ${show.rating ? show.rating.toFixed(1) : "N/A"}</span></div>`;
+  const img = el.querySelector("img");
+  img.addEventListener("error", () => (img.src = NO_POSTER), { once: true });
+  el.addEventListener("click", () => showDetails(show.id));
+  el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showDetails(show.id); } });
+  return el;
+}
+function fill(container, shows, empty) {
+  container.innerHTML = "";
+  if (!shows.length) { container.innerHTML = `<p class="msg">${esc(empty || "No series found.")}</p>`; return; }
+  shows.forEach((s) => container.appendChild(card(s)));
+}
+
+const useSchedule = () => state.sort === "onair" && schedule.length > 0;
+function filtered() {
+  let list = (useSchedule() ? schedule : catalog).filter((s) => state.genre === "all" || s.genres.includes(state.genre));
+  if (state.sort === "top") list = list.filter((s) => s.rating > 0).sort((a, b) => b.rating - a.rating || b.weight - a.weight);
+  else list.sort((a, b) => b.weight - a.weight);
+  return list;
+}
+function render() {
+  const list = filtered();
+  const canFetch = !useSchedule() && !done;
+  fill($("grid"), list.slice(0, state.shown), canFetch ? "No loaded series match yet. Press “Load More”." : "No series match this filter.");
+  $("loadMore").hidden = !(state.shown < list.length || canFetch);
+}
+
+$("loadMore").addEventListener("click", async () => {
+  const btn = $("loadMore");
+  if (state.shown < filtered().length) { state.shown += PAGE; return render(); }
+  if (useSchedule() || done) return render();
+  btn.disabled = true; btn.textContent = "Loading...";
+  try { await loadCatalog(3); state.shown += PAGE; render(); }
+  catch (er) { toast(er.message); }
+  finally { btn.disabled = false; btn.textContent = "Load More"; }
+});
+
+function bindTabs(id, key, attr) {
+  $(id).addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-" + attr + "]");
+    if (!b) return;
+    state[key] = b.dataset[attr];
+    state.shown = PAGE;
+    $(id).querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === b));
+    render();
+  });
+}
+bindTabs("genreTabs", "genre", "genre");
+bindTabs("sortTabs", "sort", "sort");
+
+/* Hero */
+async function setupHero() {
+  const pool = catalog.filter((s) => s.original && s.rating >= 7.5).sort((a, b) => b.weight - a.weight).slice(0, 30);
+  if (!pool.length) return;
+  const s = pool[Math.floor(Math.random() * pool.length)];
+  heroId = s.id;
+  $("heroTitle").textContent = s.title;
+  $("heroSub").textContent = s.genres.slice(0, 3).join(" • ") || "Featured series";
+  $("heroDesc").textContent = (s.summary || "").length > 220 ? s.summary.slice(0, 220).trim() + "…" : s.summary;
+  $("heroDetails").disabled = false;
+  const p = $("heroPoster");
+  p.src = s.original; p.alt = s.title + " poster"; p.hidden = false;
+  try {
+    const imgs = await api(`${API}/shows/${s.id}/images`);
+    const bg = (imgs || []).find((i) => i.type === "background" && i.main) || (imgs || []).find((i) => i.type === "background");
+    const url = bg && bg.resolutions && bg.resolutions.original && https(bg.resolutions.original.url);
+    if (url && heroId === s.id) $("heroBg").style.backgroundImage = `url("${url}")`;
+  } catch (e) { /* keep gradient */ }
+}
+$("heroExplore").addEventListener("click", () => $("series").scrollIntoView({ behavior: "smooth" }));
+$("heroDetails").addEventListener("click", () => heroId != null && showDetails(heroId));
+$("heroPoster").addEventListener("click", () => heroId != null && showDetails(heroId));
+
+/* Search */
+async function search() {
+  const q = $("searchInput").value.trim();
+  if (!q) return toast("Please enter a series name.");
+  const token = ++searchToken;
+  $("searchSection").style.display = "block";
+  $("searchLabel").textContent = `Results for “${q}”`;
+  $("searchGrid").innerHTML = '<p class="msg">Searching...</p>';
+  try {
+    const data = await api(`${API}/search/shows?q=${encodeURIComponent(q)}`);
+    if (token !== searchToken) return;
+    fill($("searchGrid"), (data || []).filter((x) => x && x.show).map((x) => norm(x.show)), `No series found for “${q}”.`);
+    $("searchSection").scrollIntoView({ behavior: "smooth" });
+  } catch (er) {
+    if (token === searchToken) $("searchGrid").innerHTML = `<p class="msg">${esc(er.message)}</p>`;
+  }
+}
+$("searchBtn").addEventListener("click", search);
+$("searchInput").addEventListener("keydown", (e) => e.key === "Enter" && search());
+$("clearSearch").addEventListener("click", () => { searchToken++; $("searchSection").style.display = "none"; $("searchInput").value = ""; });
+
+/* Details */
+const row = (l, v) => (v ? `<p><span class="lbl">${esc(l)}:</span> ${esc(v)}</p>` : "");
+async function showDetails(id) {
+  try {
+    const s = await api(`${API}/shows/${encodeURIComponent(id)}?embed[]=cast`);
+    const n = norm(s);
+    const cast = ((s._embedded && s._embedded.cast) || []).slice(0, 8).map((c) => (c.person ? c.person.name : "") + (c.character && c.character.name ? ` as ${c.character.name}` : "")).filter(Boolean).join(", ");
+    const network = (s.network && s.network.name) || (s.webChannel && s.webChannel.name) || "";
+    const p = $("dPoster");
+    p.src = https((s.image && (s.image.original || s.image.medium)) || "") || NO_POSTER;
+    p.alt = n.title + " poster";
+    p.onerror = () => { p.onerror = null; p.src = NO_POSTER; };
+    $("dTitle").textContent = n.title;
+    $("dBody").innerHTML =
+      row("Rating", s.rating && s.rating.average ? `★ ${s.rating.average} / 10` : "Not rated yet") +
+      row("Premiered", s.premiered ? s.premiered + (s.ended ? " → " + s.ended : "") : "Unknown") +
+      row("Genres", (s.genres || []).join(", ")) +
+      row("Language", s.language) +
+      row("Network", network) +
+      row("Status", s.status) +
+      row("Cast", cast) +
+      row("Overview", n.summary || "No description available.");
+    const links = [];
+    if (safeUrl(s.officialSite)) links.push(["Official Site", s.officialSite, "btn-primary"]);
+    if (safeUrl(s.url)) links.push(["TVMaze", s.url, "btn-outline"]);
+    if (s.externals && s.externals.imdb) links.push(["IMDb", `https://www.imdb.com/title/${encodeURIComponent(s.externals.imdb)}/`, "btn-outline"]);
+    $("dLinks").innerHTML = links.map(([l, h, c]) => `<a class="btn ${c}" href="${esc(h)}" target="_blank" rel="noopener noreferrer">${esc(l)} ↗</a>`).join("");
+    const panel = $("details");
+    panel.style.display = "block";
+    panel.scrollIntoView({ behavior: "smooth" });
+    $("dTitle").focus({ preventScroll: true });
+  } catch (er) { toast(er.message); }
+}
+$("closeDetails").addEventListener("click", () => ($("details").style.display = "none"));
+
+/* Info modal (About / Contact / Disclaimer) */
+const INFO = {
+  about: ["About Us", `<p><strong>SERIES WORLD</strong> is a TV-series discovery website created by <strong>Hasiru Hirushan</strong> and <strong>Dulneth Renuja</strong> as a web-design project.</p><p>All show information is provided by the TVMaze API.</p>`],
+  contact: ["Contact Us", `<p>If you have feedback, please contact the team.</p><p><strong>Email:</strong> <a href="mailto:hirushanhasiru@gmail.com">hirushanhasiru@gmail.com</a></p>`],
+  disclaimer: ["Disclaimer", `<p>SERIES WORLD is an educational web-design project. Show data comes from <a href="https://www.tvmaze.com" target="_blank" rel="noopener noreferrer">TVMaze.com</a> and is used under the CC BY-SA 4.0 licence. Information may be incomplete or out of date.</p>`]
+};
+let infoFocus = null;
+function openInfo(type) {
+  const [title, html] = INFO[type] || INFO.about;
+  $("infoTitle").textContent = title;
+  $("infoContent").innerHTML = html;
+  infoFocus = document.activeElement;
+  $("infoModal").classList.add("show");
+  $("infoClose").focus();
+}
+function closeInfo() {
+  if (!$("infoModal").classList.contains("show")) return;
+  $("infoModal").classList.remove("show");
+  if (infoFocus && infoFocus.focus) infoFocus.focus();
+}
+document.querySelectorAll("[data-info]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); openInfo(a.dataset.info); }));
+$("infoClose").addEventListener("click", closeInfo);
+$("infoModal").addEventListener("click", (e) => { if (e.target === $("infoModal")) closeInfo(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeInfo(); });
+
+/* Init */
+(async function init() {
+  renderAccount();
+  const [c] = await Promise.allSettled([loadCatalog(6), loadSchedule()]);
+  if (!catalog.length && !schedule.length) {
+    $("grid").innerHTML = `<p class="msg">${esc(c.status === "rejected" ? c.reason.message : "No series could be loaded.")} Please check your connection and refresh.</p>`;
+    return;
+  }
+  render();
+  setupHero();
+})();
+</script>
+</body>
+</html>
